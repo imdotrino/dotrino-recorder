@@ -113,8 +113,9 @@ object Sync {
         try {
             conn.connect()
             conn.identifyAs(profile.publickey) { profile.signData(it) }
-            // El TURN de Dotrino no se pide: por ahí estos bytes no van a pasar.
-            if (!ContentNodeClient.isDotrinoNetwork(proxy)) conn.enableTurn(profile.publickey) { profile.signData(it) }
+            // El TURN es del perfil (el cajón `transport` de su bóveda), no de Dotrino: el proxio ya
+            // no da TURN. Sin TURN configurado, solo canal directo.
+            conn.enableTurn(profile) { what, e -> android.util.Log.w("recorder", "turn: $what", e) }
             val nodes = ContentNodeClient.find(profile, conn)
             if (nodes.isEmpty()) return Status.NoNode
             val node = ContentNodeClient.open(profile, conn, proxy, nodes.first(), catchUp = { identity.catchUp(profile, conn).also { profile = it } })
